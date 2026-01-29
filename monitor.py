@@ -97,8 +97,10 @@ components.html(
 def read_from_gist(host):
     """Read status data from GitHub Gist."""
     try:
-        # Raw Gist URL format
-        url = f"https://gist.githubusercontent.com/raw/{GIST_ID}/{host}.json"
+        # Raw Gist URL format - Add timestamp to bypass 5min CDN cache
+        import time
+        t = int(time.time() / 10)  # 每10秒变化一轮
+        url = f"https://gist.githubusercontent.com/raw/{GIST_ID}/{host}.json?t={t}"
         response = requests.get(url, timeout=10)
         
         if response.status_code == 200:
@@ -368,7 +370,7 @@ try:
         minutes, seconds = divmod(remainder, 60)
         uptime_str = f"{hours}h {minutes}m {seconds}s" if hours > 0 else f"{minutes}m {seconds}s"
         time_placeholder.caption(f"Last updated: {now_utc8.strftime('%H:%M:%S')} (UTC+8) | Running: {uptime_str}")
-        time.sleep(10)
+        time.sleep(60)
 
 except Exception:
     pass
